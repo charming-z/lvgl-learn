@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1358a8"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f7a53"/>
+    </marker>
+    <marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="460" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">行驶信息面板（drive_panel）控件树架构与 Android 视角对照</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">组合式自定义控件（lv_obj_class_t）= 紧贴子容器裁剪 + 数据/渲染状态分离 + 双比例 FreeType 槽位缓存</text>
+
+  <!-- Left: LVGL Object Tree -->
+  <rect x="22" y="68" width="536" height="372" rx="10" fill="#ffffff" stroke="#1358a8" stroke-width="1.6"/>
+  <text x="38" y="92" font-size="13.5" font-weight="700" fill="#1358a8">LVGL 控件树（drive_panel_t 继承自 lv_obj_t，默认 352×230 / 精简 176×115）</text>
+
+  <!-- Root node -->
+  <rect x="42" y="106" width="496" height="42" rx="8" fill="#e6f0fc" stroke="#1358a8" stroke-width="1.4"/>
+  <text x="56" y="125" font-size="11.5" font-weight="700" fill="#0f172a">panel-&gt;obj（inst_drive_panel，透明无交互，监听 LV_EVENT_SIZE_CHANGED）</text>
+  <text x="56" y="141" font-size="11" fill="#334155">Android 类比：自定义 ViewGroup，在 onSizeChanged() 内统一排布全部子 View</text>
+
+  <!-- Branch lines -->
+  <line x1="70" y1="148" x2="70" y2="398" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="70" y1="184" x2="96" y2="184" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="70" y1="266" x2="96" y2="266" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="70" y1="334" x2="96" y2="334" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="70" y1="398" x2="96" y2="398" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- speed_area -->
+  <rect x="96" y="160" width="442" height="74" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="110" y="180" font-size="12" font-weight="700" fill="#065f46">1. speed_area（裁剪窗口，裁掉 140px 行框上下留白）</text>
+  <rect x="110" y="190" width="130" height="34" rx="5" fill="#ffffff" stroke="#10b981"/>
+  <text x="175" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">digits[0]（百位）</text>
+  <text x="175" y="219" text-anchor="middle" font-size="10" fill="#475569">空槽设 HIDDEN</text>
+  <rect x="250" y="190" width="130" height="34" rx="5" fill="#ffffff" stroke="#10b981"/>
+  <text x="315" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">digits[1]（十位）</text>
+  <text x="315" y="219" text-anchor="middle" font-size="10" fill="#475569">ext_draw_size=0</text>
+  <rect x="390" y="190" width="136" height="34" rx="5" fill="#ffffff" stroke="#10b981"/>
+  <text x="458" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">digits[2]（个位）</text>
+  <text x="458" y="219" text-anchor="middle" font-size="10" fill="#475569">墨迹并集精准标脏</text>
+
+  <!-- gear_area -->
+  <rect x="96" y="244" width="442" height="50" rx="8" fill="#fef3e2" stroke="#d97706"/>
+  <text x="110" y="264" font-size="12" font-weight="700" fill="#92400e">2. gear_area → gear_label（P / R / --，178px 斜体大字）</text>
+  <text x="110" y="282" font-size="10.5" fill="#78350f">紧贴墨迹外框裁剪（-69.4% 像素），骑行态 HIDDEN + apply_hidden_box()</text>
+
+  <!-- unit -->
+  <rect x="96" y="306" width="442" height="48" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="110" y="326" font-size="12" font-weight="700" fill="#1e293b">3. unit（km/h 单位标签，34px 斜体）</text>
+  <text x="110" y="344" font-size="10.5" fill="#475569">内置 unit_text[16] + set_text_static（零堆分配），pad_bottom 防斜杠截断</text>
+
+  <!-- gauges -->
+  <rect x="96" y="366" width="442" height="60" rx="8" fill="#e0f4fa" stroke="#0e7490"/>
+  <text x="110" y="386" font-size="12" font-weight="700" fill="#155e75">4. power.gauge &amp; rpm.gauge（两个 inst_live_gauge 子组件）</text>
+  <text x="110" y="404" font-size="10.5" fill="#164e63">共享 34/14px 字体；仅「骑行且非精简」可见，其余状态仅写 sample_t.dirty</text>
+  <text x="110" y="419" font-size="10.5" fill="#0e7490">精简模式（二级页 176×115）自动隐藏双表且绝不创建 7px 无用字体</text>
+
+  <!-- Right: State & Font Cache Panel -->
+  <rect x="576" y="68" width="382" height="176" rx="10" fill="#ffffff" stroke="#0f7a53" stroke-width="1.6"/>
+  <text x="592" y="92" font-size="13.5" font-weight="700" fill="#0f7a53">数据态 vs 渲染态分离（State Separation）</text>
+
+  <rect x="592" y="106" width="152" height="58" rx="7" fill="#f8fafc" stroke="#64748b"/>
+  <text x="668" y="125" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">CAN / 模拟数据写入</text>
+  <text x="668" y="142" text-anchor="middle" font-size="10.5" fill="#475569">set_speed / set_power</text>
+  <text x="668" y="156" text-anchor="middle" font-size="10.5" fill="#475569">NaN 归一化 + 相等去重</text>
+
+  <line x1="744" y1="135" x2="778" y2="135" stroke="#0f7a53" stroke-width="2" marker-end="url(#arwG)"/>
+
+  <rect x="782" y="106" width="160" height="58" rx="7" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="862" y="125" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">sample_t.dirty</text>
+  <text x="862" y="142" text-anchor="middle" font-size="10.5" fill="#047857">驻车/精简：仅记脏跳过</text>
+  <text x="862" y="156" text-anchor="middle" font-size="10.5" fill="#047857">恢复骑行：一次性同步</text>
+
+  <rect x="592" y="176" width="350" height="54" rx="7" fill="#f0f9ff" stroke="#38bdf8"/>
+  <text x="604" y="195" font-size="11.5" font-weight="700" fill="#0369a1">Android 工程师秒懂类比</text>
+  <text x="604" y="212" font-size="10.5" fill="#0c4a6e">类似 LiveData / StateFlow 绑定 Lifecycle.STARTED：驻车或</text>
+  <text x="604" y="225" font-size="10.5" fill="#0c4a6e">隐藏双表时绝不刷新 View，切回可见再一次性 Diff 提交。</text>
+
+  <!-- Bottom Right: Dual-scale Font Slot Cache -->
+  <rect x="576" y="260" width="382" height="180" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="592" y="284" font-size="13.5" font-weight="700" fill="#b45309">双比例 FreeType 槽位缓存（font_slots[2]）</text>
+
+  <rect x="592" y="298" width="166" height="84" rx="7" fill="#fef3e2" stroke="#d97706"/>
+  <text x="675" y="317" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Slot 0（首页 scale=256）</text>
+  <text x="675" y="335" text-anchor="middle" font-size="10.5" fill="#78350f">speed: 140px 斜体</text>
+  <text x="675" y="351" text-anchor="middle" font-size="10.5" fill="#78350f">gear: 178px（按需懒建）</text>
+  <text x="675" y="367" text-anchor="middle" font-size="10.5" fill="#78350f">unit: 34px / gauge: 14px</text>
+
+  <line x1="758" y1="340" x2="778" y2="340" stroke="#b45309" stroke-width="2" marker-end="url(#arwA)" marker-start="url(#arwA)"/>
+
+  <rect x="780" y="298" width="162" height="84" rx="7" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="861" y="317" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">Slot 1（二级页 scale=128）</text>
+  <text x="861" y="335" text-anchor="middle" font-size="10.5" fill="#047857">speed: 70px 斜体</text>
+  <text x="861" y="351" text-anchor="middle" font-size="10.5" fill="#047857">gear: 89px（按需懒建）</text>
+  <text x="861" y="367" text-anchor="middle" font-size="10.5" fill="#047857">unit: 17px / 无 gauge 字体</text>
+
+  <text x="592" y="405" font-size="10.5" fill="#334155">✅ 首页 ↔ 二级页直接复用槽位，0 次重建、0 次字形缓存清空。</text>
+  <text x="592" y="423" font-size="10.5" fill="#334155">✅ 仅真切分辨率时先建新槽再删旧槽，FT_Face 引用永不断零。</text>
+</svg>

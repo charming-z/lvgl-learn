@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="980" height="390" rx="12" fill="#f8fafc"/>
+  <text x="490" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">案例 01 优化点 3：178px 大号档位标签（gear_label）的 ink-clipping 容器裁剪</text>
+  <text x="490" y="53" text-anchor="middle" font-size="12.5" fill="#475569">场景：档位切换 P ↔ --（1024×600）—— 单次刷屏从 55,200 px 降至 16,884 px，直降 69.4%！</text>
+
+  <!-- LEFT: BEFORE -->
+  <rect x="28" y="74" width="446" height="292" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+  <rect x="28" y="74" width="446" height="30" rx="10" fill="#ef4444"/>
+  <text x="251" y="94" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">优化前：整块行高盒 + 扩展区（240×230 = 55,200 px）</text>
+
+  <rect x="52" y="118" width="398" height="170" rx="8" fill="#0f172a"/>
+  <!-- Huge line-height box -->
+  <rect x="131" y="128" width="240" height="150" rx="4" fill="rgba(239,68,68,0.22)" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Upper & lower wasted whitespace labels -->
+  <text x="251" y="145" text-anchor="middle" font-size="11" fill="#fca5a5">↑ 上升部空白 + ext_draw_size（全透明像素，但要重刷背景）</text>
+  <text x="251" y="232" text-anchor="middle" font-size="88" font-weight="900" fill="#ffffff">P</text>
+  <text x="251" y="269" text-anchor="middle" font-size="11" fill="#fca5a5">↓ 下降部空白 + ext_draw_size（约 70% 面积无墨迹）</text>
+
+  <text x="52" y="314" font-size="12.5" fill="#334155">• 178px CJK 字体（思源黑体）行高高达 ~230px，且默认再膨胀 ext_draw_size。</text>
+  <text x="52" y="335" font-size="12.5" fill="#334155">• 实际大写字母 P 或 "--" 的可见墨迹高度仅 ~134px，大量纯黑留白被白白搬运。</text>
+  <text x="52" y="355" font-size="12.5" fill="#b91c1c" font-weight="700">• 每次换挡刷屏 55,200 px，约占 800×480 整屏面积的 14.4%！</text>
+
+  <!-- RIGHT: AFTER -->
+  <rect x="506" y="74" width="446" height="292" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+  <rect x="506" y="74" width="446" height="30" rx="10" fill="#10b981"/>
+  <text x="729" y="94" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">优化后：gear_area 紧贴墨迹盒裁剪（126×134 = 16,884 px）</text>
+
+  <rect x="530" y="118" width="398" height="170" rx="8" fill="#0f172a"/>
+  <!-- Outer ghost of label inside clipping box -->
+  <rect x="642" y="128" width="174" height="150" rx="4" fill="none" stroke="#334155" stroke-dasharray="3 3"/>
+  <!-- Tight clipping container gear_area -->
+  <rect x="666" y="156" width="126" height="94" rx="4" fill="rgba(16,185,129,0.24)" stroke="#34d399" stroke-width="2.2"/>
+  <text x="729" y="232" text-anchor="middle" font-size="88" font-weight="900" fill="#ffffff">P</text>
+  <text x="729" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6ee7b7">gear_area（tight ink-clipping box）</text>
+  <text x="729" y="269" text-anchor="middle" font-size="11" fill="#94a3b8">虚线部分位于父容器外，LVGL 自动裁剪不标脏</text>
+
+  <text x="530" y="314" font-size="12.5" fill="#334155">• 外套无边框容器 <tspan font-weight="700">gear_area</tspan>，宽高紧贴所有档位字符的联合墨迹盒。</text>
+  <text x="530" y="335" font-size="12.5" fill="#334155">• 内部 gear_label 用负偏移精确对齐墨迹，并配合 apply_hidden_box() 消首显脏区。</text>
+  <text x="530" y="355" font-size="12.5" fill="#047857" font-weight="700">• 视觉 0 像素差异，换挡刷屏面积暴降 69.4%（P→--）/ 68.7%（--→P）！</text>
+</svg>

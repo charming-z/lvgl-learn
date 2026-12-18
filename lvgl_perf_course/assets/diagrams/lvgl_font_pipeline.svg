@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="460" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">LVGL 9 文字渲染全链路：内置点阵字体 vs FreeType 动态矢量字体（含 F101 实机暗坑）</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">对比 Android Skia GPU Glyph Atlas：F101 无 GPU，文字 100% 走 CPU 软混合（lv_draw_sw_blend）</text>
+
+  <!-- Step 1: Input -->
+  <rect x="24" y="84" width="142" height="104" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="95" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. lv_draw_label</text>
+  <text x="95" y="128" text-anchor="middle" font-size="11.5" fill="#334155">UTF-8 逐字解码</text>
+  <text x="95" y="146" text-anchor="middle" font-size="11.5" fill="#334155">换行/对齐/裁剪</text>
+  <text x="95" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">iterate_characters()</text>
+
+  <!-- Branch arrows -->
+  <path d="M 166 112 L 210 112 L 210 102 L 236 102" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arwG)"/>
+  <path d="M 166 156 L 210 156 L 210 248 L 236 248" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arwB)"/>
+
+  <!-- Path A: Built-in Bitmap Font -->
+  <rect x="240" y="68" width="440" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+  <text x="256" y="90" font-size="13" font-weight="700" fill="#065f46">路线 A：内置点阵字体（lv_font_fmt_txt / 编译期 lv_font_conv）</text>
+  <rect x="256" y="100" width="186" height="42" rx="6" fill="#ffffff" stroke="#10b981"/>
+  <text x="349" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065f46">直接查 ROM C 数组</text>
+  <text x="349" y="134" text-anchor="middle" font-size="10.5" fill="#334155">0 文件 I/O · 0 矢量计算</text>
+  <line x1="442" y1="121" x2="472" y2="121" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arwG)"/>
+  <rect x="476" y="100" width="188" height="42" rx="6" fill="#ffffff" stroke="#10b981"/>
+  <text x="570" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065f46">1/2/4/8bpp 静态位图</text>
+  <text x="570" y="134" text-anchor="middle" font-size="10.5" fill="#334155">适合数字/单位；中文字库爆 Flash</text>
+
+  <!-- Path B: FreeType Font -->
+  <rect x="240" y="168" width="440" height="168" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="256" y="190" font-size="13" font-weight="700" fill="#1e3a8a">路线 B：FreeType 动态矢量字体（F101 7.8MB 思源黑体 TTF）</text>
+
+  <!-- Cache Hit -->
+  <rect x="256" y="202" width="194" height="54" rx="6" fill="#ffffff" stroke="#3b82f6"/>
+  <text x="353" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">RB-Tree LRU 缓存（256 槽）</text>
+  <text x="353" y="236" text-anchor="middle" font-size="10.5" fill="#334155">全局所有字号共享 256 个槽位</text>
+  <text x="353" y="250" text-anchor="middle" font-size="10.5" fill="#047857">命中：直接返回 A8 draw_buf</text>
+
+  <!-- Cache Miss -->
+  <rect x="466" y="202" width="198" height="54" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="565" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">未命中（冷启动 / 抖动淘汰）</text>
+  <text x="565" y="236" text-anchor="middle" font-size="10.5" fill="#7c2d12">Flash LittleFS 随机读 TTF</text>
+  <text x="565" y="250" text-anchor="middle" font-size="10.5" fill="#c2410c">FT_Load + FT_Render 光栅化</text>
+
+  <line x1="450" y1="229" x2="464" y2="229" stroke="#ea580c" stroke-width="1.6" marker-end="url(#arw)"/>
+
+  <!-- Hidden Pitfall Banner inside Path B -->
+  <rect x="256" y="266" width="408" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="268" y="285" font-size="11.5" font-weight="700" fill="#991b1b">⚠️ LVGL 9 隐藏暗坑（lv_draw_label.c:601-613）：</text>
+  <text x="268" y="302" font-size="11" fill="#7f1d1d">每次调用 lv_draw_label()，lv_draw_unit_draw_letter() 都会 malloc/free 临时 _draw_buf，</text>
+  <text x="268" y="317" font-size="11" fill="#7f1d1d">尽管 lv_freetype_image.c:87 (LV_UNUSED(draw_buf)) 根本不用它！高频绘制会引发堆锁风暴！</text>
+
+  <!-- Merge arrows to Step 3: Blend -->
+  <path d="M 680 112 L 716 112 L 716 186 L 740 186" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arw)"/>
+  <path d="M 680 232 L 716 232 L 716 210 L 740 210" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arw)"/>
+
+  <!-- Step 3: CPU A8 Blend -->
+  <rect x="744" y="128" width="212" height="142" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6"/>
+  <text x="850" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#854d0e">3. CPU A8 软混合</text>
+  <text x="850" y="172" text-anchor="middle" font-size="11.5" fill="#334155">lv_draw_sw_blend()</text>
+  <text x="850" y="192" text-anchor="middle" font-size="11" fill="#713f12">dst = fg·α + bg·(255-α)</text>
+  <text x="850" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">G2D 完全不支持文字！</text>
+  <text x="850" y="232" text-anchor="middle" font-size="11" fill="#334155">写入 Draw Buffer 后</text>
+  <text x="850" y="250" text-anchor="middle" font-size="11" fill="#334155">由 sunxifb_flush 刷屏</text>
+
+  <!-- Bottom Fast-Path Optimization Bar -->
+  <rect x="24" y="356" width="932" height="84" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="42" y="380" font-size="13.5" font-weight="700" fill="#065f46">🚀 资深嵌入式终极快路径：高频静态中文（如设置菜单项）预烘焙为紧贴 A8 位图</text>
+  <text x="42" y="402" font-size="12" fill="#1e293b">空闲期用 FreeType 一次性把整行文字光栅化到紧贴墨迹的 A8 缓冲（约 2~3 KB/行），运行时改走 <tspan font-weight="700" fill="#047857">lv_draw_image(A8 + recolor)</tspan>：</text>
+  <text x="42" y="424" font-size="12" font-weight="700" fill="#047857">✔ 0 次 UTF-8 解码 · ✔ 0 次 FreeType 缓存查表 · ✔ 0 次 _draw_buf 堆分配 · ✔ 整行单次 lv_draw_sw_blend 直出！</text>
+</svg>

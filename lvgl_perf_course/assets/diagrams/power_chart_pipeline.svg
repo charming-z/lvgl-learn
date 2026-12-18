@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f7a53"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="470" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">功率曲线组件（power_chart）4 层自绘管线与 A8 缓存优化对比</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">96 点环形缓冲 + 保形三次 Hermite 插值 · 实时采样 60 帧：79.40 ms → 26.26 ms（-66.9%）</text>
+
+  <!-- Top: Before -->
+  <rect x="22" y="68" width="936" height="148" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="38" y="92" font-size="13.5" font-weight="700" fill="#991b1b">❌ 优化前：单帧提交上千个 LVGL 软件绘制任务（LIVE_60 = 79.40 ms · REF_60_FULL = 87.86 ms）</text>
+
+  <rect x="38" y="106" width="166" height="94" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="121" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">层1 竖向渐变填充</text>
+  <text x="121" y="146" text-anchor="middle" font-size="10.5" fill="#475569">每对细分点拼</text>
+  <text x="121" y="162" text-anchor="middle" font-size="10.5" fill="#475569">1 个三角 + 1 个矩形</text>
+  <text x="121" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">≈ 250 个渐变任务</text>
+
+  <line x1="204" y1="153" x2="220" y2="153" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arwR)"/>
+
+  <rect x="224" y="106" width="166" height="94" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="307" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">层2 虚线网格</text>
+  <text x="307" y="146" text-anchor="middle" font-size="10.5" fill="#475569">4 条虚线 1px 实+3px 空</text>
+  <text x="307" y="162" text-anchor="middle" font-size="10.5" fill="#475569">lv_draw_line 逐点混合</text>
+  <text x="307" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">≈ 524 次 1×1 混合</text>
+
+  <line x1="390" y1="153" x2="406" y2="153" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arwR)"/>
+
+  <rect x="410" y="106" width="174" height="94" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="497" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">层3 平滑渐变曲线</text>
+  <text x="497" y="146" text-anchor="middle" font-size="10.5" fill="#475569">每小段独立调 lv_draw_line</text>
+  <text x="497" y="162" text-anchor="middle" font-size="10.5" fill="#475569">两端全开 round_start/end</text>
+  <text x="497" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">≈ 380 条圆帽线重叠过绘</text>
+
+  <line x1="584" y1="153" x2="600" y2="153" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arwR)"/>
+
+  <rect x="604" y="106" width="166" height="94" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="687" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">层4 右端亮心光晕</text>
+  <text x="687" y="146" text-anchor="middle" font-size="10.5" fill="#475569">shadow_width=14 实时算</text>
+  <text x="687" y="162" text-anchor="middle" font-size="10.5" fill="#475569">+ 双圆角矩形蒙版</text>
+  <text x="687" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">每帧软件模糊重算</text>
+
+  <line x1="770" y1="153" x2="786" y2="153" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arwR)"/>
+
+  <rect x="790" y="106" width="152" height="94" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="866" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">脏区暴扩 + 无去重</text>
+  <text x="866" y="146" text-anchor="middle" font-size="10.5" fill="#7f1d1d">整条 524px 曲线上下</text>
+  <text x="866" y="162" text-anchor="middle" font-size="10.5" fill="#7f1d1d">全按 24px 光晕外扩</text>
+  <text x="866" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">恒定 0W 也照刷</text>
+
+  <!-- Bottom: After -->
+  <rect x="22" y="232" width="936" height="218" rx="10" fill="#ecfdf5" stroke="#0f7a53" stroke-width="1.8"/>
+  <text x="38" y="256" font-size="13.5" font-weight="700" fill="#065f46">✅ 优化后：单趟光栅化复用 A8 缓冲 + 静态精灵（LIVE_60 = 26.26 ms [-66.9%] · 同数据 0.05 ms / 0 Flush）</text>
+
+  <rect x="38" y="272" width="170" height="106" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="123" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">1. 1 张 A8 竖向渐变蒙版</text>
+  <text x="123" y="310" text-anchor="middle" font-size="10.5" fill="#334155">col_y_q8 记录每列顶高</text>
+  <text x="123" y="326" text-anchor="middle" font-size="10.5" fill="#334155">最低点以下整行 memset</text>
+  <text x="123" y="342" text-anchor="middle" font-size="10.5" fill="#334155">跨线像素 Q8 抗锯齿</text>
+  <text x="123" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">250 次 → 1 次 A8 贴图</text>
+
+  <line x1="208" y1="325" x2="224" y2="325" stroke="#0f7a53" stroke-width="1.8" marker-end="url(#arwG)"/>
+
+  <rect x="228" y="272" width="162" height="106" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="309" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">2. 1 行 A8 虚线蒙版</text>
+  <text x="309" y="310" text-anchor="middle" font-size="10.5" fill="#334155">width×1 字节缓冲复用</text>
+  <text x="309" y="326" text-anchor="middle" font-size="10.5" fill="#334155">(x &amp; 3)==0 填 OPA_60</text>
+  <text x="309" y="342" text-anchor="middle" font-size="10.5" fill="#334155">零轴用 radius=0 纯色块</text>
+  <text x="309" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">524 次 → 4 次行贴图</text>
+
+  <line x1="390" y1="325" x2="406" y2="325" stroke="#0f7a53" stroke-width="1.8" marker-end="url(#arwG)"/>
+
+  <rect x="410" y="272" width="184" height="106" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="502" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">3. 紧贴曲线 A8 + 16 段切片</text>
+  <text x="502" y="310" text-anchor="middle" font-size="10.5" fill="#334155">缓坡 |dy|&lt;=dx：纯整型列扫</text>
+  <text x="502" y="326" text-anchor="middle" font-size="10.5" fill="#334155">陡坡 |dy|&gt;dx：胶囊 SDF</text>
+  <text x="502" y="342" text-anchor="middle" font-size="10.5" fill="#334155">16 水平切片 clip 着色渐变</text>
+  <text x="502" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">380 条线 → ≤16 次贴图</text>
+
+  <line x1="594" y1="325" x2="610" y2="325" stroke="#0f7a53" stroke-width="1.8" marker-end="url(#arwG)"/>
+
+  <rect x="614" y="272" width="160" height="106" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="694" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">4. 49×49 静态光晕精灵</text>
+  <text x="694" y="310" text-anchor="middle" font-size="10.5" fill="#334155">首次 4×4 超采样烘焙</text>
+  <text x="694" y="326" text-anchor="middle" font-size="10.5" fill="#334155">外发光+外环+内边+亮心</text>
+  <text x="694" y="342" text-anchor="middle" font-size="10.5" fill="#334155">全局共享 9.6 KB ARGB8888</text>
+  <text x="694" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">1 次直贴，0 阴影模糊</text>
+
+  <line x1="774" y1="325" x2="790" y2="325" stroke="#0f7a53" stroke-width="1.8" marker-end="url(#arwG)"/>
+
+  <rect x="794" y="272" width="148" height="106" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="868" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">5. 紧贴脏区 + 去重</text>
+  <text x="868" y="310" text-anchor="middle" font-size="10.5" fill="#065f46">曲线仅外扩 line_pad≈4px</text>
+  <text x="868" y="326" text-anchor="middle" font-size="10.5" fill="#065f46">24px 仅并入最右端点</text>
+  <text x="868" y="342" text-anchor="middle" font-size="10.5" fill="#065f46">flat_run 满窗恒定跳过</text>
+  <text x="868" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">驻车 0W = 0 Flush</text>
+
+  <!-- Tight Dirty Box Mini Illustration -->
+  <rect x="38" y="390" width="904" height="48" rx="7" fill="#ffffff" stroke="#10b981" stroke-dasharray="4 3"/>
+  <text x="52" y="410" font-size="11.5" font-weight="700" fill="#065f46">关键细节：为什么只重绘 1 个合并脏区，但把曲线外扩从 24px 压回 4px？</text>
+  <text x="52" y="428" font-size="10.5" fill="#334155">原代码把整条 524px 曲线顶部全按 24px 光晕外扩，白刷 ~10,000 px 黑底；改为「曲线 ±4px」∪「最右端点 ±24px」，不增 Flush 又压小脏区。</text>
+</svg>

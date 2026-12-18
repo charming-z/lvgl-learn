@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="980" height="430" rx="12" fill="#f8fafc"/>
+  <text x="490" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">案例 01 优化核心：消除扩展区膨胀（ext_draw_size）+ 数位墨迹并集失效</text>
+  <text x="490" y="53" text-anchor="middle" font-size="12.5" fill="#475569">场景：车速从 0 变到 9（仅个位变化）—— 1024×600 逻辑坐标，实测刷屏像素从 16,416 px 降至 9,288 px（-43.4%）</text>
+
+  <!-- LEFT: BEFORE -->
+  <rect x="24" y="72" width="456" height="334" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+  <rect x="24" y="72" width="456" height="32" rx="10" fill="#ef4444"/>
+  <text x="252" y="93" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">优化前：ext_draw_size 膨胀 + 单位越界重叠（152×108 = 16,416 px）</text>
+
+  <!-- Screen dark preview box -->
+  <rect x="44" y="120" width="416" height="176" rx="8" fill="#0f172a"/>
+
+  <!-- Inflated dirty rect (red dashed) -->
+  <rect x="190" y="132" width="210" height="150" rx="4" fill="rgba(239,68,68,0.22)" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="295" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fca5a5">实际脏区（向右/左/上/下各膨胀 +52px）</text>
+
+  <!-- Hundreds / Tens / Ones slots -->
+  <rect x="74" y="158" width="76" height="96" rx="4" fill="none" stroke="#475569" stroke-dasharray="3 3"/>
+  <text x="112" y="214" text-anchor="middle" font-size="12" fill="#64748b">百位空槽</text>
+
+  <rect x="160" y="158" width="76" height="96" rx="4" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="198" y="218" text-anchor="middle" font-size="44" font-weight="800" fill="#94a3b8">3</text>
+  <text x="198" y="246" text-anchor="middle" font-size="10.5" fill="#fde047">被左膨胀误伤重绘!</text>
+
+  <rect x="246" y="158" width="76" height="96" rx="4" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="284" y="220" text-anchor="middle" font-size="52" font-weight="800" fill="#ffffff">9</text>
+  <text x="284" y="247" text-anchor="middle" font-size="10.5" fill="#7dd3fc">个位 (真正变化)</text>
+
+  <!-- Unit overlapping bottom -->
+  <rect x="194" y="254" width="136" height="28" rx="4" fill="rgba(249,115,22,0.25)" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="262" y="273" text-anchor="middle" font-size="15" font-weight="700" fill="#fdba74">km/h (被下膨胀误伤)</text>
+
+  <!-- Before notes -->
+  <text x="44" y="320" font-size="12.5" fill="#991b1b" font-weight="700">为什么多画了 7,128 个像素？</text>
+  <text x="44" y="340" font-size="12" fill="#334155">1. LVGL 9 默认给每个 label 留 font_h / 4 扩展区，140px 字号 → 四周各膨胀 52px。</text>
+  <text x="44" y="359" font-size="12" fill="#334155">2. 个位向左膨胀 52px 侵入十位，导致没变的十位也被拖下水重绘 + malloc 12.5KB。</text>
+  <text x="44" y="378" font-size="12" fill="#334155">3. 单位 km/h 紧贴底部且自身向上膨胀，与 speed_area 重叠导致连带重绘。</text>
+
+  <!-- RIGHT: AFTER -->
+  <rect x="500" y="72" width="456" height="334" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+  <rect x="500" y="72" width="456" height="32" rx="10" fill="#10b981"/>
+  <text x="728" y="93" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">优化后：清零 ext_draw_size + 墨迹并集失效（86×108 = 9,288 px）</text>
+
+  <!-- Screen dark preview box -->
+  <rect x="520" y="120" width="416" height="176" rx="8" fill="#0f172a"/>
+
+  <!-- Hundreds (HIDDEN) -->
+  <rect x="550" y="158" width="76" height="96" rx="4" fill="none" stroke="#334155" stroke-dasharray="3 3"/>
+  <text x="588" y="210" text-anchor="middle" font-size="11.5" fill="#475569">HIDDEN</text>
+  <text x="588" y="226" text-anchor="middle" font-size="10.5" fill="#475569">不参与遍历</text>
+
+  <!-- Tens (untouched!) -->
+  <rect x="636" y="158" width="76" height="96" rx="4" fill="none" stroke="#475569" stroke-width="1.2"/>
+  <text x="674" y="218" text-anchor="middle" font-size="44" font-weight="800" fill="#94a3b8">3</text>
+  <text x="674" y="246" text-anchor="middle" font-size="10.5" fill="#34d399">零触碰 · 完全跳过</text>
+
+  <!-- Ones tight ink box union -->
+  <rect x="724" y="160" width="72" height="92" rx="4" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="2.2"/>
+  <text x="760" y="220" text-anchor="middle" font-size="52" font-weight="800" fill="#ffffff">9</text>
+  <text x="760" y="149" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6ee7b7">精准脏区：仅旧/新字形墨迹并集</text>
+
+  <!-- Unit separated cleanly -->
+  <rect x="670" y="264" width="136" height="24" rx="4" fill="none" stroke="#475569" stroke-width="1.2"/>
+  <text x="738" y="281" text-anchor="middle" font-size="14" font-weight="700" fill="#94a3b8">km/h（pad_bottom 护尾，无重叠）</text>
+
+  <!-- After notes -->
+  <text x="520" y="320" font-size="12.5" fill="#065f46" font-weight="700">四步精准瘦身（像素 SHA-256 校验 100% 逐像素一致）：</text>
+  <text x="520" y="340" font-size="12" fill="#334155">1. 注册 LV_EVENT_REFR_EXT_DRAW_SIZE 回调，将所有静态标签扩展区清零。</text>
+  <text x="520" y="359" font-size="12" fill="#334155">2. 预缓存 '0'..'9' 与 '-' 的真实墨迹边界，只对【旧墨迹 ∪ 新墨迹】标脏。</text>
+  <text x="520" y="378" font-size="12" fill="#334155">3. 前导空槽设 HIDDEN；unit 用 pad_bottom 保护 j/g/y 降部，零越界零重叠。</text>
+</svg>

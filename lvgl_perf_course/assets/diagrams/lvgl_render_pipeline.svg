@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="430" rx="12" fill="#f8fafc"/>
+  <text x="490" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">LVGL 9 单帧局部刷新（Partial Refresh）流水线与性能瓶颈热区（F101 实机视角）</text>
+  <text x="490" y="55" text-anchor="middle" font-size="12.5" fill="#475569">全流程单线程 CPU 执行（C907 RISC-V，无 GPU，无 RVV SIMD）—— 每多 1 个脏像素都要完整走完步骤 3 ~ 5</text>
+
+  <!-- Step 1 -->
+  <rect x="24" y="82" width="165" height="132" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="24" y="82" width="165" height="28" rx="10" fill="#2563eb"/>
+  <text x="106" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1. 状态更新 &amp; 标脏</text>
+  <text x="36" y="129" font-size="12" fill="#1e293b">• 业务修改文本/样式/位置</text>
+  <text x="36" y="149" font-size="12" fill="#1e293b">• lv_obj_invalidate()</text>
+  <text x="36" y="169" font-size="12" fill="#1e293b">• 区域自动向外膨胀</text>
+  <text x="36" y="187" font-size="12" font-weight="700" fill="#b91c1c">  + ext_draw_size!</text>
+  <text x="36" y="205" font-size="11" fill="#0e7490">≈ Android invalidate(Rect)</text>
+
+  <line x1="189" y1="148" x2="213" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="216" y="82" width="165" height="132" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="216" y="82" width="165" height="28" rx="10" fill="#2563eb"/>
+  <text x="298" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2. 布局重算 &amp; 脏区合并</text>
+  <text x="228" y="129" font-size="12" fill="#1e293b">• lv_obj_update_layout()</text>
+  <text x="228" y="149" font-size="12" fill="#1e293b">• 合并重叠脏矩形</text>
+  <text x="228" y="169" font-size="12" fill="#1e293b">  _lv_inv_area()</text>
+  <text x="228" y="187" font-size="12" fill="#1e293b">• 剔除被遮挡的脏区</text>
+  <text x="228" y="205" font-size="11" fill="#0e7490">≈ Android measure/layout</text>
+
+  <line x1="381" y1="148" x2="405" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 (Hotspot!) -->
+  <rect x="408" y="82" width="184" height="132" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+  <rect x="408" y="82" width="184" height="28" rx="10" fill="#dc2626"/>
+  <text x="500" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3. 遍历控件树 &amp; 生成任务</text>
+  <text x="420" y="129" font-size="12" fill="#1e293b">• 与脏区相交的控件全部重绘</text>
+  <text x="420" y="149" font-size="12" font-weight="700" fill="#b91c1c">• 哪怕只擦边 1px 也要画!</text>
+  <text x="420" y="169" font-size="12" fill="#1e293b">• LV_OBJ_STYLE_CACHE=0</text>
+  <text x="420" y="187" font-size="12" fill="#1e293b">  每次查样式均遍历链表</text>
+  <text x="420" y="205" font-size="11" fill="#0e7490">≈ Android onDraw() 遍历</text>
+
+  <line x1="592" y1="148" x2="616" y2="148" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+  <!-- Step 4 (Hotspot!) -->
+  <rect x="619" y="82" width="176" height="132" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+  <rect x="619" y="82" width="176" height="28" rx="10" fill="#dc2626"/>
+  <text x="707" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4. CPU 软件光栅化</text>
+  <text x="631" y="129" font-size="12" fill="#1e293b">• FreeType 取 A8 抗锯齿图</text>
+  <text x="631" y="149" font-size="12" font-weight="700" fill="#b91c1c">• 每字 malloc/free 12~21KB</text>
+  <text x="631" y="169" font-size="12" font-weight="700" fill="#b91c1c">• 逐像素 A8 Alpha 软混合</text>
+  <text x="631" y="187" font-size="12" fill="#1e293b">• 写入 Draw Buffer</text>
+  <text x="631" y="205" font-size="11" fill="#b91c1c">★ 最大 CPU 耗时热区</text>
+
+  <line x1="795" y1="148" x2="819" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 5 -->
+  <rect x="822" y="82" width="136" height="132" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="822" y="82" width="136" height="28" rx="10" fill="#16a34a"/>
+  <text x="890" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5. Flush 刷屏</text>
+  <text x="832" y="129" font-size="12" fill="#1e293b">• 24bpp: CPU</text>
+  <text x="832" y="146" font-size="12" fill="#1e293b">  逐行 memcpy</text>
+  <text x="832" y="166" font-size="12" fill="#1e293b">• 32bpp: Cache</text>
+  <text x="832" y="183" font-size="12" fill="#1e293b">  刷回 + G2D Blit</text>
+  <text x="832" y="205" font-size="11" fill="#15803d">→ 双缓冲翻转</text>
+
+  <!-- Optimization levers panel -->
+  <rect x="24" y="242" width="934" height="164" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="268" font-size="14.5" font-weight="700" fill="#0f172a">嵌入式 LVGL 性能优化的 5 大核心抓手（按收益从高到低）</text>
+
+  <rect x="44" y="284" width="170" height="104" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="129" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">① 缩小脏区面积</text>
+  <text x="54" y="325" font-size="11.5" fill="#1e293b">• 消除 ext_draw_size</text>
+  <text x="54" y="343" font-size="11.5" fill="#1e293b">• 紧贴字形墨迹裁剪</text>
+  <text x="54" y="361" font-size="11.5" fill="#1e293b">• 避免误伤邻居控件</text>
+  <text x="54" y="379" font-size="11" font-weight="700" fill="#047857">收益：-30% ~ -70% 像素</text>
+
+  <rect x="226" y="284" width="170" height="104" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="311" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">② 拦截无效重绘</text>
+  <text x="236" y="325" font-size="11.5" fill="#1e293b">• 值未变不调 set_text</text>
+  <text x="236" y="343" font-size="11.5" fill="#1e293b">• 隐藏态延后提交</text>
+  <text x="236" y="361" font-size="11.5" fill="#1e293b">• 样式/布局加 diff 门控</text>
+  <text x="236" y="379" font-size="11" font-weight="700" fill="#1d4ed8">收益：0 浪费帧</text>
+
+  <rect x="408" y="284" width="170" height="104" rx="8" fill="#fff7ed" stroke="#f59e0b"/>
+  <text x="493" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">③ 消除热路径堆分配</text>
+  <text x="418" y="325" font-size="11.5" fill="#1e293b">• set_text_static 零拷贝</text>
+  <text x="418" y="343" font-size="11.5" fill="#1e293b">• 隐藏空槽避免临时 buf</text>
+  <text x="418" y="361" font-size="11.5" fill="#1e293b">• 减少内存碎片风险</text>
+  <text x="418" y="379" font-size="11" font-weight="700" fill="#b45309">收益：稳帧 + 长期不崩</text>
+
+  <rect x="590" y="284" width="170" height="104" rx="8" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <text x="675" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">④ 字体与资源懒管理</text>
+  <text x="600" y="325" font-size="11.5" fill="#1e293b">• FreeType 按需创建</text>
+  <text x="600" y="343" font-size="11.5" fill="#1e293b">• 先建后删保 cache_node</text>
+  <text x="600" y="361" font-size="11.5" fill="#1e293b">• 避免 Flash 重读 7.8MB</text>
+  <text x="600" y="379" font-size="11" font-weight="700" fill="#6d28d9">收益：省启动/切屏卡顿</text>
+
+  <rect x="772" y="284" width="170" height="104" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="857" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">⑤ 控件树瘦身</text>
+  <text x="782" y="325" font-size="11.5" fill="#1e293b">• 移除无用默认主题样式</text>
+  <text x="782" y="343" font-size="11.5" fill="#1e293b">• 关 SCROLLABLE/CLICK</text>
+  <text x="782" y="361" font-size="11.5" fill="#1e293b">• 缩短样式链表查找</text>
+  <text x="782" y="379" font-size="11" font-weight="700" fill="#475569">收益：降 CPU 遍历开销</text>
+</svg>

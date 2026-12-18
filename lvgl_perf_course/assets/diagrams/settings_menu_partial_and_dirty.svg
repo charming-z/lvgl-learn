@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="430" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">案例 C2-B：设置循环菜单（settings_menu）两大结构性优化图解</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">左：6 字长文案右半圆裁剪拆分（避免整串重复画 20 次） · 右：单紧贴并集脏区（避开 2px 尾条与多次 G2D Blit）</text>
+
+  <!-- LEFT PANEL: 6-char partial recolor -->
+  <rect x="22" y="68" width="462" height="340" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="253" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">① 长文案局部变色：直边主体 + 右帽窄条拆分</text>
+
+  <!-- Bad semicircle scanline -->
+  <rect x="38" y="106" width="430" height="128" rx="8" fill="#fef2f2" stroke="#ef4444"/>
+  <text x="50" y="126" font-size="12" font-weight="700" fill="#991b1b">❌ 优化前：6 字项（144px）超直边 137px → 整串退化扫描行循环</text>
+  <!-- Pill schematic -->
+  <rect x="54" y="140" width="246" height="56" rx="28" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- Red horizontal stripes across whole text -->
+  <line x1="94" y1="146" x2="292" y2="146" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <line x1="94" y1="154" x2="296" y2="154" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <line x1="94" y1="162" x2="299" y2="162" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <line x1="94" y1="170" x2="299" y2="170" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <line x1="94" y1="178" x2="296" y2="178" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <line x1="94" y1="186" x2="292" y2="186" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="195" y="176" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b">默认驾驶模式</text>
+  <line x1="272" y1="136" x2="272" y2="202" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="312" y="156" font-size="11" font-weight="700" fill="#b91c1c">x2=202 &gt; 195!</text>
+  <text x="312" y="173" font-size="10.5" fill="#7f1d1d">前 5 字明明全在直边内</text>
+  <text x="312" y="189" font-size="10.5" fill="#7f1d1d">却被连坐重画 10~28 次</text>
+  <text x="50" y="222" font-size="11" fill="#991b1b">每次还调用 lv_sqrt32() + 完整 lv_draw_label()（反复 malloc _draw_buf）</text>
+
+  <!-- Good split -->
+  <rect x="38" y="246" width="430" height="148" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="50" y="266" font-size="12" font-weight="700" fill="#065f46">✅ 优化后：A8 位图 + 直边主体 1 次直出 + 仅右帽 6~10px 查 LUT</text>
+  <rect x="54" y="280" width="246" height="56" rx="28" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <!-- Straight green body -->
+  <rect x="92" y="286" width="180" height="44" rx="4" fill="#bbf7d0" fill-opacity="0.65" stroke="#16a34a" stroke-width="1.5"/>
+  <!-- Narrow right overhang -->
+  <rect x="274" y="286" width="22" height="44" rx="3" fill="#fde68a" fill-opacity="0.75" stroke="#d97706" stroke-width="1.5"/>
+  <text x="195" y="316" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">默认驾驶模式</text>
+  <text x="312" y="298" font-size="11" font-weight="700" fill="#047857">绿色直边：1 次 A8</text>
+  <text x="312" y="315" font-size="11" font-weight="700" fill="#b45309">黄色窄条：仅 ~7px</text>
+  <text x="312" y="332" font-size="10.5" fill="#334155">查 pill_right_lut[]</text>
+  <text x="50" y="358" font-size="11" fill="#065f46">• 同时新增 INST_SETTINGS_COLOR_WHOLE（整行变色）API 供真机 A/B 对比</text>
+  <text x="50" y="376" font-size="11" font-weight="700" fill="#047857">• 实测：局部变色 vs 整行变色差距从 6.2% 缩窄至仅 2.0%（28.05 vs 27.49 ms）</text>
+
+  <!-- RIGHT PANEL: Dirty rect tradeoff -->
+  <rect x="498" y="68" width="460" height="340" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="728" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">② 脏区策略权衡：整块 vs 5 行拆分 vs 单紧贴并集</text>
+
+  <!-- Strategy 1: Old fixed 194x264 -->
+  <rect x="514" y="108" width="134" height="202" rx="8" fill="#fef2f2" stroke="#ef4444"/>
+  <text x="581" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">旧：固定 194×264</text>
+  <rect x="530" y="138" width="102" height="114" rx="3" fill="#fecaca" stroke="#dc2626" stroke-dasharray="3 2"/>
+  <line x1="530" y1="194" x2="632" y2="194" stroke="#991b1b" stroke-width="1"/>
+  <line x1="530" y1="248" x2="632" y2="248" stroke="#991b1b" stroke-width="1"/>
+  <text x="581" y="168" text-anchor="middle" font-size="10" fill="#7f1d1d">条带1 (h=131)</text>
+  <text x="581" y="224" text-anchor="middle" font-size="10" fill="#7f1d1d">条带2 (h=131)</text>
+  <text x="581" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">+ 条带3 (仅2px!)</text>
+  <text x="581" y="282" text-anchor="middle" font-size="10.5" fill="#7f1d1d">18.44M px</text>
+  <text x="581" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">69.13 ms</text>
+
+  <!-- Strategy 2: 5 per-row rects -->
+  <rect x="660" y="108" width="134" height="202" rx="8" fill="#fffbeb" stroke="#d97706"/>
+  <text x="727" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">中间：5 行独立脏区</text>
+  <rect x="686" y="142" width="60" height="14" rx="2" fill="#fde68a" stroke="#d97706"/>
+  <rect x="676" y="164" width="66" height="14" rx="2" fill="#fde68a" stroke="#d97706"/>
+  <rect x="672" y="186" width="84" height="16" rx="2" fill="#fde68a" stroke="#d97706"/>
+  <rect x="676" y="210" width="66" height="14" rx="2" fill="#fde68a" stroke="#d97706"/>
+  <rect x="682" y="232" width="76" height="14" rx="2" fill="#fde68a" stroke="#d97706"/>
+  <text x="727" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">每帧 5~6 次 Flush!</text>
+  <text x="727" y="282" text-anchor="middle" font-size="10.5" fill="#92400e">4.62M px · 1260次</text>
+  <text x="727" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">33.05 ms (次优)</text>
+
+  <!-- Strategy 3: 1 tight union -->
+  <rect x="806" y="108" width="136" height="202" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="874" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">终版：单紧贴并集</text>
+  <rect x="824" y="144" width="84" height="100" rx="4" fill="#bbf7d0" stroke="#059669" stroke-width="1.5"/>
+  <line x1="824" y1="194" x2="908" y2="194" stroke="#047857" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="866" y="172" text-anchor="middle" font-size="10" fill="#065f46">紧贴新旧行</text>
+  <text x="866" y="220" text-anchor="middle" font-size="10" fill="#065f46">F101 仅 1 次</text>
+  <text x="874" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">1 次 G2D Blit/帧</text>
+  <text x="874" y="282" text-anchor="middle" font-size="10.5" fill="#065f46">10.48M px · 480次</text>
+  <text x="874" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">26.49 ms (最优!)</text>
+
+  <!-- Bottom engineering insight -->
+  <rect x="514" y="322" width="428" height="72" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="526" y="342" font-size="11.5" font-weight="700" fill="#1e3a8a">💡 资深工程师权衡结论（实测出真知）：</text>
+  <text x="526" y="361" font-size="11" fill="#334155">每多 1 个独立脏区，LVGL 要重走整棵首页对象树，F101 还要多做 1 次</text>
+  <text x="526" y="379" font-size="11" fill="#334155">sunxifb_g2d_blit_to_fb() 硬件同步。5 块碎脏区反而比 1 块紧贴并集慢 25%！</text>
+</svg>

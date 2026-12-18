@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var storedScheme = localStorage.getItem('f101_lvgl_perf_color_scheme');
+      if (storedScheme === 'light' || storedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = storedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>F101 LVGL 9 性能优化实战教程（面向 Android 工程师）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="mobile-topbar">
+    <button id="menuBtn" class="icon-btn" type="button" aria-label="打开目录" aria-expanded="false">☰</button>
+    <span class="mobile-title">F101 LVGL 性能优化实战</span>
+    <button id="mobileThemeBtn" class="icon-btn theme-toggle-btn" type="button" title="切换明暗主题">
+      <span class="theme-opt theme-opt-to-dark" aria-hidden="true">🌙</span>
+      <span class="theme-opt theme-opt-to-light" aria-hidden="true">☀️</span>
+      <span class="sr-only theme-opt theme-opt-to-dark">切换到深色模式</span>
+      <span class="sr-only theme-opt theme-opt-to-light">切换到浅色模式</span>
+    </button>
+  </header>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="课程目录">
+      <div class="brand">
+        <div class="brand-badge">F101 · LVGL 9</div>
+        <div class="brand-title">嵌入式界面性能优化</div>
+        <div class="brand-sub">面向 Android 工程师的实战手册 · 案例可持续扩充</div>
+      </div>
+
+      <div class="sidebar-tools">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="搜索章节、术语、指标、源码…" aria-label="搜索课程内容">
+          <button id="clearSearchBtn" type="button" class="clear-btn" hidden aria-label="清空搜索">×</button>
+        </div>
+        <button id="themeBtn" class="icon-btn desktop-theme-btn theme-toggle-btn" type="button" title="切换明暗主题">
+          <span class="theme-opt theme-opt-to-dark" aria-hidden="true">🌙</span>
+          <span class="theme-opt theme-opt-to-light" aria-hidden="true">☀️</span>
+          <span class="sr-only theme-opt theme-opt-to-dark">切换到深色模式</span>
+          <span class="sr-only theme-opt theme-opt-to-light">切换到浅色模式</span>
+        </button>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-row">
+          <span>学习进度</span>
+          <strong id="progressText">0 / 0</strong>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav id="toc" class="toc" aria-label="章节列表"></nav>
+
+      <div class="sidebar-footer">
+        <span class="footer-hint">支持 <code>file://</code> 直开或 <code>./start.sh</code> 浏览</span>
+        <button id="resetProgressBtn" type="button" class="text-btn">重置学习进度</button>
+      </div>
+    </aside>
+
+    <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+
+    <main id="contentPane" class="content-pane" tabindex="-1">
+      <div id="searchBanner" class="search-banner" hidden></div>
+      <article id="chapterRoot" class="chapter-root"></article>
+    </main>
+  </div>
+
+  <!-- 原生模态灯箱 <dialog>：支持点击遮罩轻关闭（closedby="any" + 兼容回退）与 Esc 关闭 -->
+  <dialog id="lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-header">
+      <div class="lightbox-meta">
+        <h3 id="lightboxTitle" class="lightbox-title">原理图预览</h3>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" id="zoomOutBtn" class="ctrl-btn" title="缩小">－</button>
+        <span id="zoomLabel" class="zoom-label">100%</span>
+        <button type="button" id="zoomInBtn" class="ctrl-btn" title="放大">＋</button>
+        <button type="button" id="zoomResetBtn" class="ctrl-btn" title="适应窗口">适应</button>
+        <a id="openRawLink" class="ctrl-btn" target="_blank" rel="noopener noreferrer">新窗口</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="ctrl-btn close-btn">关闭</button>
+        </form>
+      </div>
+    </div>
+    <div id="lightboxStage" class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="">
+    </div>
+  </dialog>
+
+  <!--
+    模块化章节加载：
+    后续新增优化案例时，只需在 data/ 下新增 case02_xxx.js，并在此处追加一行 <script> 即可自动注册到目录与全文搜索中。
+  -->
+  <script src="data/course_manifest.js"></script>
+  <script src="data/ch01_principles.js"></script>
+  <script src="data/ch02_g2d_hardware.js"></script>
+  <script src="data/ch03_font_freetype.js"></script>
+  <script src="data/case01_drive_panel.js"></script>
+  <script src="data/case02_tab_menu.js"></script>
+  <script src="data/case03_settings_menu.js"></script>
+  <script src="data/case04_power_chart.js"></script>
+  <script src="data/case05_glow.js"></script>
+  <script src="data/ch99_glossary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

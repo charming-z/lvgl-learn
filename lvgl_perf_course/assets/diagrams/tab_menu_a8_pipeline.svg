@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arwR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="410" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">案例 C2-A：首页左侧 Tab 菜单（tab_menu）A8 预烘焙与削峰优化对比</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">目标：消灭首次切换 60%+ CPU 尖峰，并将菜单滚动耗时从 25.82 ms 压降至 10.58 ms（-59%）</text>
+
+  <!-- Before Box -->
+  <rect x="24" y="70" width="932" height="142" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="40" y="94" font-size="13.5" font-weight="700" fill="#991b1b">❌ 优化前（平均 CPU 34%，峰值 40%，首次切换峰值 60%+，benchmark = 25.82 ms）</text>
+
+  <rect x="40" y="108" width="202" height="88" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="141" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">1. 首次切换才解码 PNG</text>
+  <text x="141" y="149" text-anchor="middle" font-size="11" fill="#475569">切到新槽位时现场读 Flash</text>
+  <text x="141" y="166" text-anchor="middle" font-size="11" fill="#475569">解码 64×64 ARGB8888</text>
+  <text x="141" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">→ 首次切换冲上 60%+</text>
+
+  <line x1="242" y1="152" x2="268" y2="152" stroke="#dc2626" stroke-width="2" marker-end="url(#arwR)"/>
+
+  <rect x="272" y="108" width="222" height="88" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="383" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">2. 缩放 + 着色走最慢软路径</text>
+  <text x="383" y="149" text-anchor="middle" font-size="11" fill="#475569">scale != 256 且 recolor_opa=255</text>
+  <text x="383" y="166" text-anchor="middle" font-size="11" fill="#475569">进入 transform_and_recolor()</text>
+  <text x="383" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">→ 逐像素双线性采样+重着色</text>
+
+  <line x1="494" y1="152" x2="520" y2="152" stroke="#dc2626" stroke-width="2" marker-end="url(#arwR)"/>
+
+  <rect x="524" y="108" width="200" height="88" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="624" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">3. 圆点软件圆角蒙版</text>
+  <text x="624" y="149" text-anchor="middle" font-size="11" fill="#475569">lv_draw_rect(LV_RADIUS_CIRCLE)</text>
+  <text x="624" y="166" text-anchor="middle" font-size="11" fill="#475569">每个小圆点走扫描行蒙版</text>
+  <text x="624" y="184" text-anchor="middle" font-size="11" fill="#dc2626">+ 快速连按 4~6 槽残影全标脏</text>
+
+  <line x1="724" y1="152" x2="750" y2="152" stroke="#dc2626" stroke-width="2" marker-end="url(#arwR)"/>
+
+  <rect x="754" y="108" width="186" height="88" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="847" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">4. 脏区偏大 + 首帧空跑</text>
+  <text x="847" y="152" text-anchor="middle" font-size="11" fill="#7f1d1d">按整块槽位方框标脏</text>
+  <text x="847" y="170" text-anchor="middle" font-size="11" fill="#7f1d1d">（含四周透明空白边缘）</text>
+  <text x="847" y="186" text-anchor="middle" font-size="11" fill="#7f1d1d">early_apply=1 冗余重绘</text>
+
+  <!-- After Box -->
+  <rect x="24" y="232" width="932" height="156" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="40" y="256" font-size="13.5" font-weight="700" fill="#065f46">✅ 优化后（benchmark 25.82 ms → 10.58 ms [-59%]，首次切换峰值彻底削平）</text>
+
+  <rect x="40" y="272" width="204" height="98" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="142" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">1. 空闲分帧预热（60ms）</text>
+  <text x="142" y="313" text-anchor="middle" font-size="11" fill="#334155">首帧后定时器分帧解码</text>
+  <text x="142" y="330" text-anchor="middle" font-size="11" fill="#334155">只提 Alpha → 紧贴 A8 蒙版</text>
+  <text x="142" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">不占 LVGL 全局图片缓存</text>
+
+  <line x1="244" y1="321" x2="270" y2="321" stroke="#16a34a" stroke-width="2" marker-end="url(#arwG)"/>
+
+  <rect x="274" y="272" width="218" height="98" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="383" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">2. 零变换 A8 快路径 + anim_buf</text>
+  <text x="383" y="313" text-anchor="middle" font-size="11" fill="#334155">静止：直出 full_img（scale=256）</text>
+  <text x="383" y="330" text-anchor="middle" font-size="11" fill="#334155">动画：复用 anim_buf 盒滤波缩图</text>
+  <text x="383" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0 堆分配 · 告别慢路径！</text>
+
+  <line x1="492" y1="321" x2="518" y2="321" stroke="#16a34a" stroke-width="2" marker-end="url(#arwG)"/>
+
+  <rect x="522" y="272" width="204" height="98" rx="8" fill="#ffffff" stroke="#10b981"/>
+  <text x="624" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. 预烘焙 4×4 超采样 A8 圆点</text>
+  <text x="624" y="313" text-anchor="middle" font-size="11" fill="#334155">直径 ≤16px 内联栈数组</text>
+  <text x="624" y="330" text-anchor="middle" font-size="11" fill="#334155">直接 A8 混合，0 堆分配</text>
+  <text x="624" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">+ RESIDUAL_SNAP 收敛残影</text>
+
+  <line x1="726" y1="321" x2="752" y2="321" stroke="#16a34a" stroke-width="2" marker-end="url(#arwG)"/>
+
+  <rect x="756" y="272" width="184" height="98" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="848" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">4. 紧贴脏区 + 50ms 节流</text>
+  <text x="848" y="313" text-anchor="middle" font-size="11" fill="#065f46">只标脏紧贴 ink_w × ink_h</text>
+  <text x="848" y="330" text-anchor="middle" font-size="11" fill="#065f46">early_apply = false</text>
+  <text x="848" y="348" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">首尾帧不延迟，省刷屏</text>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="400" rx="12" fill="#f8fafc"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">首次打开设置页 CPU 峰值 70% 根因与“空闲削峰填谷”时间轴对比</text>
+  <text x="490" y="51" text-anchor="middle" font-size="12.5" fill="#475569">LV_SYSMON 按 1 秒滑动窗口统计 CPU：把 72 个冷中文字形压进同一 700ms 必然冲峰，拆到空闲期则波澜不惊</text>
+
+  <!-- Top Timeline: Before -->
+  <rect x="24" y="68" width="932" height="146" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="40" y="92" font-size="13.5" font-weight="700" fill="#991b1b">❌ 优化前：点击切换设置页的 1 秒窗口内集中引爆（实测 2.713 ms / F101 峰值 70%）</text>
+
+  <!-- Timeline axis -->
+  <line x1="46" y1="186" x2="930" y2="186" stroke="#991b1b" stroke-width="1.5" marker-end="url(#arw)"/>
+  <text x="46" y="203" font-size="10.5" fill="#7f1d1d">0 ms（点击切页）</text>
+  <text x="275" y="203" font-size="10.5" fill="#7f1d1d">220 ms</text>
+  <text x="640" y="203" font-size="10.5" fill="#7f1d1d">700 ms</text>
+  <text x="860" y="203" font-size="10.5" fill="#7f1d1d">1000 ms（sysmon 窗口）</text>
+
+  <!-- Spike 0 -->
+  <rect x="48" y="106" width="154" height="74" rx="6" fill="#dc2626"/>
+  <text x="125" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">tick 0 (1.506 ms)</text>
+  <text x="125" y="143" text-anchor="middle" font-size="10" fill="#fee2e2">懒创建 + 3×建字体</text>
+  <text x="125" y="158" text-anchor="middle" font-size="10" fill="#fee2e2">24冷汉字 + PNG解码</text>
+  <text x="125" y="173" text-anchor="middle" font-size="10" fill="#fee2e2">74,976px 双倍标脏</text>
+
+  <!-- tab_menu anim bar -->
+  <rect x="208" y="154" width="160" height="26" rx="4" fill="#fb923c" stroke="#c2410c"/>
+  <text x="288" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">tab_menu 220ms 动画</text>
+
+  <!-- 10 prewarm bars piling on top! -->
+  <rect x="210" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="262" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="314" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="366" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="418" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="470" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="522" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="574" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <rect x="626" y="114" width="46" height="34" rx="4" fill="#ef4444"/>
+  <text x="441" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">prewarm_cb 每 60ms 连跑 10 次（+48 个冷字形含无用 23px）</text>
+
+  <rect x="692" y="114" width="242" height="64" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="813" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">🔥 72 个冷字形 + 动画叠加</text>
+  <text x="813" y="155" text-anchor="middle" font-size="11" fill="#7f1d1d">全部落进同一个 1s 窗口</text>
+  <text x="813" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">→ 首次打开冲上 70% CPU！</text>
+
+  <!-- Bottom Timeline: After -->
+  <rect x="24" y="230" width="932" height="152" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="40" y="254" font-size="13.5" font-weight="700" fill="#065f46">✅ 优化后：开机空闲期静默分步预热（0 Flush，遇动画让路）→ 首次打开直降至 0.704 ms（-74.1%）</text>
+
+  <line x1="46" y1="354" x2="930" y2="354" stroke="#065f46" stroke-width="1.5" marker-end="url(#arw)"/>
+  <text x="46" y="371" font-size="10.5" fill="#065f46">首页启动完成</text>
+  <text x="155" y="371" font-size="10.5" fill="#065f46">+500ms（空闲）</text>
+  <text x="580" y="371" font-size="10.5" fill="#065f46">~2.5s 预热完毕并自毁</text>
+  <text x="748" y="371" font-size="10.5" font-weight="700" fill="#047857">用户首次切到设置页</text>
+
+  <!-- Boot idle gap -->
+  <rect x="48" y="316" width="100" height="30" rx="5" fill="#d1fae5" stroke="#10b981"/>
+  <text x="98" y="335" text-anchor="middle" font-size="10.5" fill="#065f46">指南针首页待机</text>
+
+  <!-- Staggered tiny green prewarm pills -->
+  <rect x="158" y="316" width="66" height="30" rx="5" fill="#34d399"/>
+  <text x="191" y="335" text-anchor="middle" font-size="9.5" font-weight="700" fill="#064e3b">隐藏创建</text>
+
+  <rect x="234" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="255" y="338" text-anchor="middle" font-size="9" fill="#064e3b">PNG</text>
+  <rect x="284" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="305" y="338" text-anchor="middle" font-size="9" fill="#064e3b">行1</text>
+  <rect x="334" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="355" y="338" text-anchor="middle" font-size="9" fill="#064e3b">行2</text>
+  <rect x="384" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="405" y="338" text-anchor="middle" font-size="9" fill="#064e3b">行3</text>
+  <rect x="434" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="455" y="338" text-anchor="middle" font-size="9" fill="#064e3b">行4</text>
+  <rect x="484" y="322" width="42" height="24" rx="4" fill="#6ee7b7"/>
+  <text x="505" y="338" text-anchor="middle" font-size="9" fill="#064e3b">行5</text>
+  <rect x="534" y="322" width="56" height="24" rx="4" fill="#a7f3d0"/>
+  <text x="562" y="338" text-anchor="middle" font-size="9" fill="#064e3b">其余5项</text>
+
+  <text x="372" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">每 180ms 仅烤 1 项（4~6 字，去 23px 后仅 10 项）· 0 Flush · 遇动画自动让路</text>
+
+  <!-- First open now! -->
+  <rect x="748" y="276" width="188" height="70" rx="8" fill="#10b981"/>
+  <text x="842" y="298" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">首次打开（0.704 ms）</text>
+  <text x="842" y="317" text-anchor="middle" font-size="10.5" fill="#ecfdf5">0 Flash 读 · 0 冷字形</text>
+  <text x="842" y="334" text-anchor="middle" font-size="10.5" fill="#ecfdf5">66,528px · 接近二次打开!</text>
+</svg>

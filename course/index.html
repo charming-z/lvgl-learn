@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F101 5寸TFT + VCU 硬件原理图实战教程</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 移动端顶部栏 -->
+    <header class="mobile-topbar">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="展开或收起目录" aria-expanded="false">
+        <span aria-hidden="true">☰</span> 目录
+      </button>
+      <span class="mobile-title">F101 + VCU 原理图教程</span>
+      <button type="button" class="icon-btn" id="theme-toggle-mobile" aria-label="切换明暗主题">☾</button>
+    </header>
+
+    <!-- 左侧目录栏 -->
+    <aside class="sidebar" id="sidebar" aria-label="课程目录">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">SCH</div>
+          <div>
+            <h1 class="site-title">F101 + VCU 读图实战</h1>
+            <p class="site-subtitle">5寸TFT 仪表 · 16 页原理图</p>
+          </div>
+          <button type="button" class="icon-btn desktop-theme-btn" id="theme-toggle" title="切换明暗主题" aria-label="切换明暗主题">☾</button>
+        </div>
+
+        <div class="progress-card" aria-label="学习进度">
+          <div class="progress-meta">
+            <span>学习进度</span>
+            <strong id="progress-text">0 / 8 章</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="search"
+            id="toc-search"
+            placeholder="筛选章节或关键词（如 KHIGH / Wi-Fi / 4G）"
+            aria-label="筛选章节或关键词"
+          />
+        </div>
+      </div>
+
+      <nav class="toc-nav" id="toc-list" aria-label="章节列表"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="full-pdf-btn" id="open-page-browser">
+          📐 浏览 16 页原理图原图
+        </button>
+        <p class="pdf-meta">图源：<code>SCH_5寸tft+VCU_2026-09-30.pdf</code></p>
+      </div>
+    </aside>
+
+    <!-- 移动端遮罩 -->
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+    <!-- 右侧章节正文 -->
+    <main class="content-pane" id="main-content" tabindex="-1">
+      <article class="chapter-article" id="chapter-container"></article>
+    </main>
+  </div>
+
+  <!-- 原生模态灯箱：高清原理图查看器（含缩放与整页切换） -->
+  <dialog id="lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <div class="lightbox-title-wrap">
+        <h1 id="lightbox-title" class="lightbox-title">原理图预览</h1>
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" class="ctrl-btn" id="zoom-out" title="缩小">−</button>
+        <span class="zoom-label" id="zoom-label">100%</span>
+        <button type="button" class="ctrl-btn" id="zoom-in" title="放大">+</button>
+        <button type="button" class="ctrl-btn" id="zoom-reset" title="适应窗口">适应</button>
+        <button type="button" class="ctrl-btn accent" id="toggle-full-page" hidden>查看整页</button>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="ctrl-btn close-btn" autofocus aria-label="关闭预览">关闭 ✕</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+    <div class="lightbox-footer" id="lightbox-page-nav" hidden>
+      <button type="button" class="ctrl-btn" id="prev-pdf-page">← 上一页</button>
+      <span id="pdf-page-indicator">第 1 / 16 页</span>
+      <button type="button" class="ctrl-btn" id="next-pdf-page">下一页 →</button>
+    </div>
+  </dialog>
+
+  <script src="data/chapters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
